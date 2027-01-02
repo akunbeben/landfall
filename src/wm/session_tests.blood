@@ -127,6 +127,25 @@ test "a new window of a running app is not taken for an old one" {
     assert ws_of(next, 1) == 4
 }
 
+test "a window that is minimized or hidden during the restart gets its tile back later" {
+    for kind in ["dwindle", "master", "scrolling"] {
+        for flag in [hm.WIN_MINIMIZED, hm.WIN_HIDDEN] {
+            let cfg = hm.config.Config { general: hm.config.General { layout: kind.clone() } }
+            let st = State.new(cfg, [screen(1, 0.0, true)])
+            for wid in 1u32..=3 { let _ = open(mut st, wid) }
+            let next = reborn(st, cfg, [screen(1, 0.0, true)])
+            let away = win(1)
+            away.flags = STD + flag
+            let pid = away.pid
+            let _ = step(mut next, .WindowCreated(away), 0)
+            for wid in 2u32..=3 { let _ = back(mut next, wid) }
+            let _ = step(mut next, if flag == hm.WIN_HIDDEN { .AppShown(pid) } else { .WindowDeminimized(1) }, LATER)
+            for wid in 1u32..=3 { assert view(next, wid).rect.near(view(st, wid).rect, 1.0) }
+            assert_sound(next)
+        }
+    }
+}
+
 test "a window that is not back yet keeps its place for a few restarts" {
     for runs in [2u64, 3] {
         let st = one_screen()
