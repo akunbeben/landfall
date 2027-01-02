@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: when the layout was changed within a minute after a restart, a window that came back late could put its workspace in the old layout again.
+
 ## 0.6.0 (2027-01-01)
 
 - Added: in the scrolling layout, three fingers on the trackpad move the strip sideways. Add `gesture = 3, horizontal, scrollMove` to your config to turn it on. New configs have it.
