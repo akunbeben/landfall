@@ -297,6 +297,24 @@ test "a silent window does not take focus when its app starts" {
     assert active(old) == 2
 }
 
+test "binds leave the old window alone when an unmanaged one opens with the keyboard" {
+    for early in [true, false] {
+        let st = silent_state("unmanaged")
+        if early { let _ = step(mut st, .WindowFocused(2), 5 * LATER) }
+        let _ = step(mut st, .WindowCreated(quiet_win(2)), 5 * LATER)
+        if !early { let _ = step(mut st, .WindowFocused(2), 5 * LATER) }
+        assert active(st) == 0
+        assert step(mut st, .Dispatch(.KillActive), 6 * LATER).len() == 0
+        let _ = step(mut st, .WindowFocused(1), 7 * LATER)
+        assert active(st) == 1
+        assert_sound(st)
+    }
+    // One that opens in the background changes nothing.
+    let st = silent_state("unmanaged")
+    let _ = step(mut st, .WindowCreated(quiet_win(2)), 5 * LATER)
+    assert active(st) == 1
+}
+
 test "a silent window leaves fullscreen alone" {
     let st = silent_state("workspace 1 silent")
     let _ = run(mut st, .Fullscreen(0))
