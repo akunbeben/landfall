@@ -65,8 +65,6 @@ priv struct Memory {
     spaces: Vec<SavedSpace> = []
     /// Windows that have not shown up yet.
     wins: Vec<SavedWin> = []
-    /// The saved layout setting differs from the config, which then decides.
-    relaid: bool = false
     /// Tiles still go back to their saved order.
     trees: bool = false
     since: u64 = 0
@@ -126,7 +124,7 @@ pub fn State.restore(mut st: State, text: str, now_ns: u64) -> bool {
         std.json.Bad { .. } => return false
     }
     if saved.version != SESSION_VERSION { return false }
-    let mem = Memory { relaid: saved.layout != st.cfg.general.layout, trees: true, since: now_ns }
+    let mem = Memory { trees: true, since: now_ns }
     // Special workspaces get their ids by order of use, so those can differ now.
     let ids: Vec<hm.layout.Renamed> = []
     let mons: Vec<hm.Monitor> = []
@@ -226,7 +224,8 @@ priv fn recall_tiles(mut st: State, ws: u32) {
         if !w.floating { keep.push(hm.layout.Renamed { old: w.old_wid, new: w.wid }) }
     }
     let .Some(tree) = saved.tree.pick(keep) else { return }
-    if st.memory.relaid { tree.set_kind(st.cfg.general.layout) }
+    // The layout may have changed since the save, or since the restart.
+    if tree.kind() != st.cfg.general.layout { tree.set_kind(st.cfg.general.layout) }
     let others: Vec<u32> = []
     for wid in st.spaces[s].tree.windows() { if !tree.contains(wid) { others.push(wid) } }
     st.spaces[s].tree = tree
