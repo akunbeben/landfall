@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: with rules for all workspaces up to 10 on one display, another display skipped its own first workspace above 10 and showed one without a rule.
+
 ## 0.6.0 (2027-01-01)
 
 - Added: in the scrolling layout, three fingers on the trackpad move the strip sideways. Add `gesture = 3, horizontal, scrollMove` to your config to turn it on. New configs have it.

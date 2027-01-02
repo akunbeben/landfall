@@ -225,7 +225,7 @@ priv fn assign_spaces(mut st: State, now: Vec<hm.Monitor>, mut out: Vec<hm.Effec
     }
     // Only now is it known which workspaces are left over. An orphan can have found its own display.
     for i in 0..now.len() {
-        if shows[i] == 0 { shows[i] = spare_space(st, now[i].id, shows, orphans) }
+        if shows[i] == 0 { shows[i] = spare_space(st, now[i].id, now, shows, orphans) }
     }
     for i in 0..now.len() {
         let mon = Mon { info: now[i], ws: shows[i] }
@@ -373,7 +373,7 @@ priv fn same_monitors(st: State, now: Vec<hm.Monitor>) -> bool {
 /// A workspace for a display without one: one that just lost its display, else the first one
 /// that a rule puts there, else a hidden empty one, else any hidden one, else a new one. Never
 /// one that a rule keeps on another display.
-priv fn spare_space(st: State, mon: u32, taken: Vec<u32>, orphans: Vec<u32>) -> u32 {
+priv fn spare_space(st: State, mon: u32, now: Vec<hm.Monitor>, taken: Vec<u32>, orphans: Vec<u32>) -> u32 {
     let first: u32 = 0
     let empty: u32 = 0
     let ruled: u32 = 0
@@ -390,7 +390,8 @@ priv fn spare_space(st: State, mon: u32, taken: Vec<u32>, orphans: Vec<u32>) -> 
     if empty != 0 { return empty }
     if first != 0 { return first }
     let id: u32 = st.numbered + 1
-    while taken.contains(id) || has_rule(st.cfg, id) { id += 1 }
+    // A rule can put a workspace here that does not exist yet.
+    while taken.contains(id) || (bound_among(st.cfg, id, now) ?? mon) != mon { id += 1 }
     id
 }
 

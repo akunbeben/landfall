@@ -167,7 +167,7 @@ pub fn State.new(cfg: hm.config.Config, monitors: Vec<hm.Monitor>) -> State {
     let shows: Vec<u32> = []
     for i in 0..st.mons.len() {
         let id = st.mons[i].info.id
-        let ws = spare_space(st, id, shows, [])
+        let ws = spare_space(st, id, monitors, shows, [])
         shows.push(ws)
         ensure_spaces(mut st, ws)
         st.mons[i].ws = ws
