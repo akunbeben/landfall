@@ -48,6 +48,10 @@ priv struct Win {
     silent_until: u64 = 0
     /// Its id in the restored session, 0 if it was not part of it.
     old_wid: u32 = 0
+    /// It arrived minimized or hidden and has not had a tile yet.
+    arriving: bool = false
+    /// Column width that a rule gives it then, 0 for the default.
+    width: f64 = 0.0
 }
 
 priv struct LeftTiles {

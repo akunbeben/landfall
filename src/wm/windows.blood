@@ -51,7 +51,11 @@ priv fn created(mut st: State, info: hm.WindowInfo, mut out: Vec<hm.Effect>) {
         silent_until: if wish.silent { st.now + SILENT_NS } else { 0 }
     })
     let w = st.wins.len() - 1
-    if !present(st.wins[w]) { return }
+    if !present(st.wins[w]) {
+        st.wins[w].arriving = true
+        st.wins[w].width = wish.width
+        return
+    }
     attach(mut st, w, !wish.silent)
     let s = space_index(st, ws)
     if wish.width > 0.0 { st.spaces[s].tree.set_width(info.wid, wish.width) }
@@ -95,16 +99,38 @@ priv fn returned(mut st: State, info: hm.WindowInfo, was: SavedWin, mut out: Vec
         old_wid: was.wid
     })
     let w = st.wins.len() - 1
-    if !present(st.wins[w]) { return }
+    if !present(st.wins[w]) {
+        st.wins[w].arriving = true
+        return
+    }
     attach(mut st, w, false)
-    recall_tiles(mut st, ws)
-    // The saved tiles bring the saved view along. A window that got the keyboard since then
-    // must not end up outside it.
-    if win_index(st, st.focused) is .Some(f) && st.wins[f].ws == ws { focus_scroll(mut st, f, true, true, mut out) }
+    take_saved_tile(mut st, ws, mut out)
     relayout(mut st, ws, .Move, mut out)
     surface(mut st, ws, mut out)
     // Its focus report may have come before the window itself.
     if st.os_focus == info.wid && st.focused != info.wid { os_focused(mut st, info.wid, mut out) }
+}
+
+/// Puts the windows of a workspace back in their saved tiles.
+priv fn take_saved_tile(mut st: State, ws: u32, mut out: Vec<hm.Effect>) {
+    recall_tiles(mut st, ws)
+    // The saved tiles bring the saved view along. A window that got the keyboard since then
+    // must not end up outside it.
+    if win_index(st, st.focused) is .Some(f) && st.wins[f].ws == ws { focus_scroll(mut st, f, true, true, mut out) }
+}
+
+/// A window that arrived minimized or hidden is in the layout for the first time. It gets the
+/// place that it would have had at once.
+priv fn arrive(mut st: State, w: u64, mut out: Vec<hm.Effect>) {
+    if !st.wins[w].arriving { return }
+    st.wins[w].arriving = false
+    let wid = st.wins[w].wid
+    let ws = st.wins[w].ws
+    if st.wins[w].old_wid != 0 { take_saved_tile(mut st, ws, mut out) }
+    if st.wins[w].width > 0.0 {
+        let s = space_index(st, ws)
+        st.spaces[s].tree.set_width(wid, st.wins[w].width)
+    }
 }
 
 priv fn destroyed(mut st: State, wid: u32, mut out: Vec<hm.Effect>) {
@@ -169,6 +195,7 @@ priv fn set_absent(mut st: State, w: u64, why: Absence, on: bool, mut out: Vec<h
     }
     st.wins[w].fresh = true
     attach(mut st, w, false)
+    arrive(mut st, w, mut out)
     relayout(mut st, ws, .Move, mut out)
     // Its focus report may have come first, while the window was still away.
     if st.os_focus == wid { os_focused(mut st, wid, mut out) } else { surface(mut st, ws, mut out) }
@@ -193,6 +220,7 @@ priv fn app_hidden(mut st: State, pid: i32, on: bool, mut out: Vec<hm.Effect>) {
         } else {
             st.wins[w].fresh = true
             attach(mut st, w, false)
+            arrive(mut st, w, mut out)
         }
         if !touched.contains(st.wins[w].ws) { touched.push(st.wins[w].ws) }
     }

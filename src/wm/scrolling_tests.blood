@@ -303,6 +303,26 @@ test "a window rule sets the first width of a column" {
     assert hm.absf(at(st, 2).w - 233.0) < 3.0 && at(st, 1).w > 450.0
 }
 
+test "the first width also counts for a window that arrives minimized" {
+    let cfg = strip_cfg()
+    cfg.rules = [hm.config.WindowRule { action: "scrolling_width 0.25", class: "quiet" }]
+    let st = State.new(cfg, [screen(1, 0.0, true)])
+    let _ = open(mut st, 1)
+    let w = quiet_win(2)
+    w.flags = STD + hm.WIN_MINIMIZED
+    let _ = step(mut st, .WindowCreated(w), 0)
+    let _ = step(mut st, .WindowDeminimized(2), 0)
+    assert hm.absf(at(st, 2).w - 233.0) < 3.0
+    // Only the first time: after that the width belongs to the user.
+    let _ = step(mut st, .WindowFocused(2), LATER)
+    let _ = step(mut st, .Dispatch(.LayoutMsg("colresize 0.5")), LATER)
+    let wide = at(st, 2).w
+    assert wide > 400.0
+    let _ = step(mut st, .WindowMinimized(2), LATER)
+    let _ = step(mut st, .WindowDeminimized(2), LATER)
+    assert at(st, 2).w > 400.0
+}
+
 test "closing the last column shows the ones before it" {
     let st = strip_of(4)
     let out = step(mut st, .WindowDestroyed(4), 0)
