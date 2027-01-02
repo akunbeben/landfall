@@ -163,7 +163,7 @@ pub fn State.restore(mut st: State, text: str, now_ns: u64) -> bool {
         if belongs(st, st.mons[i].ws, st.mons[i].info) { continue }
         let taken: Vec<u32> = []
         for m in st.mons { taken.push(m.ws) }
-        let ws = spare_space(st, st.mons[i].info.id, taken, [])
+        let ws = spare_space(st, st.mons[i].info.id, mons, taken, [])
         ensure_spaces(mut st, ws)
         st.mons[i].ws = ws
         let s = space_index(st, ws)
