@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: when a window with an `unmanaged` rule opened and took the keyboard at once, binds such as `killactive` could still act on the window before it.
+
 ## 0.6.0 (2027-01-01)
 
 - Added: in the scrolling layout, three fingers on the trackpad move the strip sideways. Add `gesture = 3, horizontal, scrollMove` to your config to turn it on. New configs have it.

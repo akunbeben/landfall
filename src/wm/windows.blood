@@ -7,6 +7,8 @@ priv fn created(mut st: State, info: hm.WindowInfo, mut out: Vec<hm.Effect>) {
     let wish = wish_for(st.rules, info)
     if wish.unmanaged {
         st.unmanaged.push(info.wid)
+        // Its focus report may have come before the window itself.
+        if st.os_focus == info.wid { st.focused = 0 }
         return
     }
     let tileable = info.flags & hm.WIN_STANDARD != 0
