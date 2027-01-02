@@ -142,6 +142,28 @@ test "layout orders keep the state sound" {
     assert_sound(st)
 }
 
+test "swapwithmaster moves the focus when its argument says so" {
+    let st = one_screen()
+    for id in [1u32, 2, 3] { let _ = open(mut st, id) }
+    let _ = run(mut st, .SetLayout("master"))
+    let _ = run(mut st, .FocusWindow(.Address(leftmost(st))))
+    let old = active(st)
+    let _ = run(mut st, .LayoutMsg("swapwithmaster master"))
+    assert active(st) != old && active(st) == leftmost(st)
+    assert_sound(st)
+    let now = active(st)
+    let _ = run(mut st, .LayoutMsg("swapwithmaster auto"))
+    assert active(st) == now && leftmost(st) != now
+    assert_sound(st)
+}
+
+/// The window at the left edge, which is the master.
+priv fn leftmost(st: State) -> u32 {
+    let best: u32 = 1
+    for id in [2u32, 3] { if at(st, id).x < at(st, best).x { best = id } }
+    best
+}
+
 test "a reload applies new gaps and rules" {
     let st = one_screen()
     let _ = open(mut st, 1)

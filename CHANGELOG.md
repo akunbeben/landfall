@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: `layoutmsg, swapwithmaster` takes Hyprland's `master`, `child`, `auto` and `ignoremaster`. Before, it did nothing with one of them.
+
 ## 0.6.0 (2027-01-01)
 
 - Added: in the scrolling layout, three fingers on the trackpad move the strip sideways. Add `gesture = 3, horizontal, scrollMove` to your config to turn it on. New configs have it.

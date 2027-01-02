@@ -244,13 +244,22 @@ priv fn master_drag(mut m: MasterState, wid: u32, edge: f64, size: f64, horizont
     master_resize(mut m, wid, if horizontal { d } else { 0.0 }, if horizontal { 0.0 } else { d }, area, cfg, !after)
 }
 
-priv fn swap_with_master(mut m: MasterState, wid: u32) {
+/// Swaps `wid` with the master, or a master with the first window of the stack.
+/// The words in `args` are Hyprland's: `master` and `child` name the one that gets the focus,
+/// `auto` keeps the focus, and with `ignoremaster` nothing happens to a master. Returns the
+/// window that should have focus.
+priv fn swap_with_master(mut m: MasterState, wid: u32, args: str) -> u32 {
     let i = find_slot(m, wid)
-    if i == NIL || m.slots.len() < 2 { return }
-    let other = if i < m.masters { m.masters } else { 0 }
+    if i == NIL || m.slots.len() < 2 { return wid }
+    let was_master = i < m.masters
+    let words = args.split(" ")
+    if was_master && words.any({ w => w == "ignoremaster" }) { return wid }
+    let other = if was_master { m.masters } else { 0 }
     let mine = m.slots[i].wid
     m.slots[i].wid = m.slots[other].wid
     m.slots[other].wid = mine
+    let mate = if was_master { "master" } else { "child" }
+    if words.any({ w => w == mate }) { m.slots[i].wid } else { wid }
 }
 
 /// Promotes `wid`, or the first stack window when `wid` is already a master.
@@ -280,9 +289,10 @@ priv fn set_mfact(mut m: MasterState, arg: str, cfg: hm.config.Master) {
     m.mfact_delta = 0.0
 }
 
-priv fn master_message(mut m: MasterState, wid: u32, msg: str, cfg: hm.config.Master) {
-    if msg == "swapwithmaster" {
-        swap_with_master(mut m, wid)
+/// Returns the window that should have focus.
+priv fn master_message(mut m: MasterState, wid: u32, msg: str, cfg: hm.config.Master) -> u32 {
+    if msg == "swapwithmaster" || msg.starts_with("swapwithmaster ") {
+        return swap_with_master(mut m, wid, msg[14..].trim())
     } else if msg == "addmaster" {
         add_master(mut m, wid)
     } else if msg == "removemaster" {
@@ -300,4 +310,5 @@ priv fn master_message(mut m: MasterState, wid: u32, msg: str, cfg: hm.config.Ma
     } else if msg.starts_with("mfact ") {
         set_mfact(mut m, msg[6..].trim(), cfg)
     }
+    wid
 }

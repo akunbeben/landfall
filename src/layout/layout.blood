@@ -274,15 +274,14 @@ pub fn Tree.toggle_split(mut t: Tree, wid: u32) {
 }
 
 /// `layoutmsg`: `swapwithmaster`, `addmaster`, `removemaster`, `orientationnext`, `mfact 0.6`...
-/// Messages for another layout are ignored. The scrolling layout has `Tree.command`.
-pub fn Tree.message(mut t: Tree, wid: u32, msg: str, cfg: hm.config.Config) {
+/// Messages for another layout are ignored. The scrolling layout has `Tree.command`. Returns
+/// the window that should have focus.
+pub fn Tree.message(mut t: Tree, wid: u32, msg: str, cfg: hm.config.Config) -> u32 {
     let text = msg.trim()
-    if t.is_strip { return }
-    if t.is_master {
-        master_message(mut t.master, wid, text, cfg.master)
-    } else if text == "togglesplit" {
-        dwindle_toggle(mut t.nodes, wid)
-    }
+    if t.is_strip { return wid }
+    if t.is_master { return master_message(mut t.master, wid, text, cfg.master) }
+    if text == "togglesplit" { dwindle_toggle(mut t.nodes, wid) }
+    wid
 }
 
 /// True for the scrolling layout, where windows can be outside the area.
