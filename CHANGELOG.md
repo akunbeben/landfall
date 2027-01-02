@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: a window rule with an empty `match:class` or `match:title` beside another match is reported. Before, the empty one matched every window.
+
 ## 0.6.0 (2027-01-01)
 
 - Added: in the scrolling layout, three fingers on the trackpad move the strip sideways. Add `gesture = 3, horizontal, scrollMove` to your config to turn it on. New configs have it.

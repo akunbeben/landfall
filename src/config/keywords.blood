@@ -235,6 +235,8 @@ priv fn match_rule(mut c: Config, value: str) fails { Bad } {
                 "title" | "initial_title" => { title = part[cut..].trim() }
                 _ => { return }
             }
+            // An empty pattern would match every window.
+            if part[cut..].trim().is_empty() { fail Bad { why: "windowrule match is empty" } }
         } else if !part.is_empty() {
             if !names_action(part) { fail Bad { why: "unknown windowrule action '${part}'" } }
             if part.ends_with(" on") {
