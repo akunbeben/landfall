@@ -109,8 +109,9 @@ priv fn dispatch_active(mut st: State, w: u64, d: hm.config.Dispatch, mut out: V
                 strip_message(mut st, w, msg, mut out)
                 return
             }
-            st.spaces[s].tree.message(wid, msg, st.cfg)
+            let to = st.spaces[s].tree.message(wid, msg, st.cfg)
             relayout(mut st, ws, .Move, mut out)
+            if to != wid && win_index(st, to) is .Some(t) { focus_and_warp(mut st, t, mut out) }
         }
         .ResizeActive { dx, dy } => {
             if st.spaces[s].fs == wid { return }
